@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pos-saas-app
+    container_name: pos_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    env_file:
+      - .env.production
+    networks:
+      - pos-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: pos_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./:/var/www
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - pos-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: pos_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - pos-network
+
+  redis:
+    image: redis:alpine
+    container_name: pos_redis
+    restart: unless-stopped
+    networks:
+      - pos-network
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pos_queue
+    restart: unless-stopped
+    command: php artisan queue:work --tries=3 --timeout=90
+    env_file:
+      - .env.production
+    networks:
+      - pos-network
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pos_scheduler
+    restart: unless-stopped
+    command: sh -c "while [ true ]; do php artisan schedule:run; sleep 60; done"
+    env_file:
+      - .env.production
+    networks:
+      - pos-network
+
+networks:
+  pos-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

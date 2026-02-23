@@ -1,0 +1,41 @@
+# Common
+.DS_Store
+node_modules/
+dist/
+vendor/
+.env
+.env.local
+.env.*.local
+
+# Frontend (Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Backend (Laravel)
+backend/vendor/
+backend/storage/*.key
+backend/.env
+backend/.env.backup
+backend/.env.production
+backend/public/storage
+backend/public/hot
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+backend/.phpunit.result.cache
+backend/auth.json
+backend/package-lock.json
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
